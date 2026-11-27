@@ -27,8 +27,12 @@
   main{max-width:760px;margin:0 auto;padding:16px 14px}
 
   .search{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 8px}
-  .search input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);
+  .sbar{display:flex;gap:8px}
+  .search input{flex:1;min-width:0;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);
        border-radius:10px;background:var(--paper)}
+  .clear-top{font:inherit;font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--brown);background:var(--paper);
+       border:1.5px solid var(--brown-2);border-radius:10px;padding:0 14px;cursor:pointer;white-space:nowrap}
+  .clear-top:disabled{opacity:.35;cursor:default}
   .search input:focus{outline:none;border-color:var(--brown-2)}
   .results{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:6px;
        max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(49,33,16,.12)}
@@ -97,7 +101,10 @@
 
 <main>
   <div class="search">
-    <input id="q" type="search" placeholder="Search an item to see its discount…" autocomplete="off" aria-label="Search items">
+    <div class="sbar">
+      <input id="q" type="search" placeholder="Search an item…" autocomplete="off" aria-label="Search items">
+      <button class="clear-top" id="clearTop" disabled>CLEAR ALL</button>
+    </div>
     <div class="results" id="results"></div>
   </div>
 
@@ -474,6 +481,7 @@ function update(){
   $("#tReg").textContent = money(reg);
   $("#tOff").textContent = money(off);
   $("#tNew").textContent = money(cents(reg-off));
+  $("#clearTop").disabled = !BUCKETS.some(b => state[b.id].length);
   save();
 }
 
@@ -501,7 +509,9 @@ function search(){
 }
 $("#q").addEventListener("input", search);
 document.addEventListener("click", e=>{ if(!e.target.closest(".search")) $("#results").innerHTML=""; });
-$("#clear").onclick = ()=>{ for (const b of BUCKETS) state[b.id]=[]; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); };
+function clearAll(){ for (const b of BUCKETS) state[b.id]=[]; $("#q").value=""; $("#results").innerHTML=""; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+$("#clear").onclick = clearAll;
+$("#clearTop").onclick = clearAll;
 
 load(); render();
 </script>
