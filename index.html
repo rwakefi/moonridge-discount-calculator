@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#312110">
+<title>Moon Ridge · Sale Discount Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brown:#312110; --brown-2:#4a3420; --cream:#f6f0e6; --paper:#fffdf9;
+    --line:#e4d9c7; --ink:#2a2118; --muted:#7a6a58; --rust:#a4532a; --green:#2f6b3f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Jost",system-ui,sans-serif;background:var(--cream);color:var(--ink);
+       -webkit-font-smoothing:antialiased;padding-bottom:180px}
+  .num{font-variant-numeric:tabular-nums}
+  header{background:var(--brown);color:var(--cream);padding:22px 18px 20px;text-align:center}
+  .mark{font-size:12px;letter-spacing:.32em;font-weight:500;opacity:.85}
+  h1{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:26px;margin:6px 0 4px}
+  .dates{font-size:13px;opacity:.8}
+  main{max-width:760px;margin:0 auto;padding:16px 14px}
+
+  .search{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 8px}
+  .search input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);
+       border-radius:10px;background:var(--paper)}
+  .search input:focus{outline:none;border-color:var(--brown-2)}
+  .results{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:6px;
+       max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(49,33,16,.12)}
+  .results:empty{display:none}
+  .res{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .res:last-child{border-bottom:0}
+  .res:hover,.res:focus{background:#f3ece0;outline:none}
+  .res .t{flex:1;font-size:15px;line-height:1.25}
+  .res .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .res .p{font-weight:600}
+  .res .add{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--brown);border:1px solid var(--brown);
+       border-radius:6px;padding:5px 8px}
+  .nomatch{padding:12px;color:var(--muted);font-size:14px}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+  .card-h{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+  .card-h h2{font-family:"Playfair Display",Georgia,serif;font-size:18px;font-weight:500;margin:0;flex:1;line-height:1.2}
+  .card-h h2 small{display:block;font-family:"Jost",sans-serif;font-size:12.5px;color:var(--muted);margin-top:3px}
+  .badge{background:var(--brown);color:var(--cream);font-size:12px;font-weight:600;letter-spacing:.08em;
+       padding:6px 9px;border-radius:6px;white-space:nowrap}
+  .rows{padding:0 14px}
+  .row{display:grid;grid-template-columns:1fr auto auto 30px;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+  .row .name{font-size:13.5px;color:var(--muted);grid-column:1/-1;margin-bottom:-4px}
+  .price{position:relative}
+  .price span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .price input{width:100%;font:inherit;font-size:17px;padding:10px 10px 10px 24px;border:1.5px solid var(--line);
+       border-radius:8px;background:#fff}
+  .price input:focus{outline:none;border-color:var(--brown-2)}
+  .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .qty button{width:34px;height:40px;border:0;background:none;font-size:20px;color:var(--brown);cursor:pointer}
+  .qty b{min-width:22px;text-align:center;font-weight:600}
+  .save{min-width:76px;text-align:right;color:var(--green);font-weight:600}
+  .del{border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+  .card-f{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 14px}
+  .addrow{font:inherit;font-weight:500;font-size:15px;color:var(--brown);background:none;border:1.5px dashed var(--brown-2);
+       border-radius:8px;padding:9px 14px;cursor:pointer}
+  .card-tot{font-size:14px;color:var(--muted);text-align:right}
+  .card-tot b{color:var(--green);font-size:16px}
+  .card.empty .card-tot{visibility:hidden}
+
+  .note{font-size:13.5px;color:var(--muted);line-height:1.5;padding:6px 4px 0}
+  .note b{color:var(--rust)}
+
+  .total{position:fixed;left:0;right:0;bottom:0;background:var(--brown);color:var(--cream);z-index:10;
+       padding:14px 18px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+  .total-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr auto;gap:6px 14px;align-items:end}
+  .lbl{font-size:11px;letter-spacing:.16em;opacity:.75}
+  .v{font-size:17px;font-weight:500}
+  .off{grid-column:1/3}
+  .off .v{font-family:"Playfair Display",Georgia,serif;font-size:34px;font-weight:700;color:#f2d29b;line-height:1.05}
+  .clear{grid-row:1/3;grid-column:3;font:inherit;font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--cream);
+       background:none;border:1.5px solid rgba(246,240,230,.5);border-radius:8px;padding:12px 12px;cursor:pointer;align-self:center}
+  @media (min-width:560px){
+    .total-in{grid-template-columns:1fr 1fr 1.4fr auto}
+    .off{grid-column:auto}
+    .clear{grid-row:auto;grid-column:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">MOON RIDGE · HATS AND HERITAGE</div>
+  <h1>Black Friday Discount Calculator</h1>
+  <div class="dates">Fri Nov 27, 8am through Mon Nov 30, 11:59pm · discounts come off before tax</div>
+</header>
+
+<main>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search an item to see its discount…" autocomplete="off" aria-label="Search items">
+    <div class="results" id="results"></div>
+  </div>
+
+  <div id="cards"></div>
+
+  <p class="note"><b>No discount on:</b> cowboy hats, boots and gift cards. Discounts don't stack. Each item gets one discount only. If an item isn't in the search, check the tag or ask before discounting it.</p>
+</main>
+
+<div class="total">
+  <div class="total-in">
+    <div><div class="lbl">REGULAR PRICE</div><div class="v num" id="tReg">$0.00</div></div>
+    <div><div class="lbl">PRE-TAX TOTAL</div><div class="v num" id="tNew">$0.00</div></div>
+    <div class="off"><div class="lbl">TOTAL TO TAKE OFF</div><div class="v num" id="tOff">$0.00</div></div>
+    <button class="clear" id="clear">NEW SALE</button>
+  </div>
+</div>
+
+<script>
+/* ===== Sale setup: edit this block for future sales ===== */
+const SALE_KEY = "mr-bf-2026";
+const BUCKETS = [
+  {id:"pen", name:"Pendleton", sub:"Shirts, outerwear, blankets, bags, beanies, towels", kind:"pct", val:25},
+  {id:"pss", name:"Pendleton Short Sleeve Shirts", sub:"Laramie, Aloha, Frontier, Bayside SS", kind:"pct", val:40},
+  {id:"hca", name:"Hoodies, Caps & Accessories", sub:"Ball caps, truckers, hoodies, hat chains, boot care", kind:"pct", val:20},
+  {id:"tee", name:"T-Shirts", sub:"Stetson, Pendleton & Seager graphic tees", kind:"amt", val:10},
+  {id:"jw",  name:"Jewelry & Women's Fashion", sub:"Jewelry, scarves, Skies Are Blue, Jade by Jane", kind:"pct", val:25},
+  {id:"mrt", name:"Moon Ridge Tees", sub:"Moon Ridge T-Shirt, Cowboy Bar tee", kind:"pct", val:10},
+  {id:"fe",  name:"Flamingo Estate", sub:"Candles & soaps", kind:"pct", val:25},
+  {id:"soi", name:"SOi Candles", sub:"Cowboy hat & boot candles", kind:"pct", val:10},
+];
+/* Items pulled from the Shopify Black Friday discounts, Nov 27 2026. "Title|regular price" */
+const ITEMS = {
+pen:`Pendleton Sunseeker Towel|38
+Pendleton 3 Piece Towel Set|78
+Pendleton Jacquard Unnapped Robe|325
+Pendleton Whisky Trucker Hat|35
+Pendleton Youth Snapback Hat|35
+Pendleton Logo Flat Brim Hat|35
+Pendleton Astoria Canvas Zip Pouch|38
+Pendleton Bayside Slim Wallet|28
+Pendleton Bayside Tote|88
+Pendleton Traditions City Zip Tote, Chief Joseph Black|128
+Pendleton Traditions Slim Wallet, Chief Joseph Black|36
+Pendleton Classic Patch Trucker, Loden|35
+Pendleton Wool Trucker, Harding Star Grey|44.99
+Pendleton Eagle Trucker Hat|35
+Pendleton Western Logo Horseshoe Trucker|35
+Pendleton Silk Scarf, Herd of Horses|98
+Pendleton Herd of Horses Navy Silk Scarf|98
+Pendleton Middle Waters Silk Scarf|98
+Pendleton Classic Patch Trucker, Saddle|35
+Pendleton Burnside Flannel Shirt, Ecru Donegal Heather|118
+Pendleton Belmont Moleskin Shirt, Whisky|168
+Pendleton Gambler Denim Shirt, Dark Denim/Rodeo|148
+Pendleton Heritage 1/4 Zip Sweatshirt, Navy|118
+Pendleton Heritage 1/4 Zip Sweatshirt, Charcoal|118
+Pendleton Carson City Ranch Jacket, Black|248
+Pendleton Women's Sierra Springs Cotton Cardigan|198
+Pendleton Women's Wild Horse Cotton Sweater|148
+Pendleton Women's Western Souvenir Cardigan|299
+Pendleton Women's Western Scenic Cotton Cardigan|198
+Pendleton Women's Timberline Wool Coat|675
+Pendleton Frontier Shirt LS, Blue Plaid|118
+Pendleton Frontier Shirt LS, Brown/Navy Plaid|118
+Pendleton Sawtooth Buck Zip Sweater, Sawtooth Oatmeal|275
+Pendleton Burnside Flannel Shirt, Brown/Grey/Tan Plaid|118
+Pendleton Marshall Chamois Shirt, Lost Trail Black|168
+Pendleton Wyatt Shirt, Olive/Navy Plaid|118
+Pendleton Forest Twill Shirt, Charcoal Twill|248
+Pendleton Tanner Twill Shirt, Valley Navy|118
+Pendleton Lawson Coat, Brown Mix|350
+Pendleton Tahoma Trucker Jacket, Dark Olive|248
+Pendleton Tahuya Range Fleece Vest, Black/Tan Harding|198
+Pendleton PJ Pant, Camping Tan|65
+Pendleton PJ Pant, Cowboy Blue|65
+Pendleton Quilted Chamois Shirt Jacket, Crown Point Blue/Red|275
+Pendleton The Original Westerley, Tan/Brown|275
+Pendleton Beanie|28
+Pendleton Jacquard Scarf|128
+Pendleton Fleece-Lined Headband|25
+Pendleton Merino Beanie|48
+Pendleton Merino Texting Gloves, Crown Point Red|45
+Pendleton Wool Watch Cap|58
+Pendleton Heritage Weekender|495
+Pendleton Look West Wide Tote|375
+Pendleton Heritage Tote|275
+Pendleton Wyeth Trail Midi Crossbody|168
+Pendleton Look West Crossbody Handbag|275
+Pendleton Look West Fringed Crossbody|198
+Pendleton Wyeth Trail Slim Wallet|38
+Pendleton Wyeth Trail Large Bifold Wallet|88
+Pendleton Look West Canyon Wallet|128
+Pendleton Lambswool Pom Beanie|58
+Pendleton Lambswool Convertible Mittens, Bison Brown|58
+Pendleton Fifth Avenue Throw|218
+Pendleton Sculpted 3-Piece Towel Set|68
+Pendleton Women's Columbia River Sweater, Ecru Mix|148
+Pendleton Women's Robe, Wyeth Trail Oatmeal|198
+Pendleton Women's Graphic Fringe Lapel Cardigan, Black/Ivory|295
+Pendleton Women's Hooded Jacquard Coat, Wyeth Trail Tan|675
+Pendleton Women's Hooded Jacquard Coat, Wyeth Trail Black|675
+Pendleton Women's Dakota Western Jacket, Shiprock Blue Mix|395
+Pendleton Women's Foxglove Fleece Bomber, Tan/Ivory Harding|248
+Pendleton Women's Dakota Western Wool Vest, Shiprock Blue Mix|295
+Pendleton Women's Lambswool Duster Sweater, Black/Red San Miguel|295
+Pendleton Brave Star Blanket|325
+Pendleton Lookout Valley Blanket|325
+Pendleton Shiprock Blanket|325
+Pendleton Wyeth Falls Linen Organic Cotton Throw Gift Pack|148
+Pendleton Wyeth Falls Denim Organic Cotton Throw Gift Pack|148
+Pendleton Spider Rock Spa Towel|65
+Pendleton Nehalem Spa Towel|65
+Pendleton Highland Peak Spa Towel|65
+Pendleton Century Harding Spa Towel|65
+Pendleton Chief Joseph Spa Towel|65
+Pendleton Sunset Pass Spa Towel|65
+Pendleton Wyeth Trail Spa Towel|65
+Pendleton Resting Place Blanket|325
+Pendleton Saratoga Blanket|325
+Pendleton Shadow Mountain Blanket|325
+Pendleton Blue Ridge Fringed Cotton Throw|98
+Pendleton Highland Peak Fringed Cotton Throw|98
+Pendleton Women's Chambray Gambler Shirt, Light Blue|128`,
+pss:`Pendleton Laramie Short Sleeve Shirt, Laurel Grove Stripe|98
+Pendleton Aloha Short Sleeve Shirt|88
+Pendleton Frontier Short Sleeve Shirt|88
+Pendleton Western Aloha Short Sleeve Shirt|98
+Pendleton Bayside Short Sleeve Shirt|98
+Pendleton Laramie Short Sleeve Shirt, Western Navy|98`,
+hca:`Proud American Trucker Cap|24
+The Hat Harness Hat Holder|39.99
+Handwoven Turkish Throw Blanket|27.8
+Western Grit Hat Chain|16
+Frosted Ice Hat Chain|16
+Turquoise Drift Hat Chain|16
+Midnight Canyon Woven Hat Band|40
+Turkish Beach Towel|38
+Stetson Quality Western Goods Cap|35
+Stetson My Other Hat Is A Stetson Cap|35
+Stetson American Classic Motorcycle Trucker Cap|35
+Stetson Classic Cap|35
+Stetson Womens Mid Length Crew Sweatshirt|63.99
+Stetson Womens Mid Length Tan Sweatshirt|70.99
+Stetson Grey Embroidered Hoodie|66.99
+Stetson Star Print Hoodie|70.99
+Stetson Block Letters Embroidered Hoodie|84.95
+Stetson 1865 Applique Hoodie|77.99
+Goorin Bros Camouflage Bass|40
+Goorin Bros The Freedom Eagle, Navy/Red|40
+Moon Ridge Full Zip|30
+Howdy Cap|32
+Support Your Local Cowboy Cap|32
+Cupid Bring Me A Cowboy Sweatshirt|65
+Crave by FW Faux Fur Bucket Hat|20.24
+Ariat Saddleback Shield Ballcap|31
+Ariat Black Rubber Patch Ballcap|41
+Ariat Snapback Cap|31
+Stetson American Legend Since 1865 Baseball Cap|35
+Stetson Outlaw Trucker Cap|39.99
+Stetson Cowboy Wrangler Trucker Cap|39.99
+Stetson Rodeo Bronco Trucker Cap|45
+Stetson Canvas Rider Trucker Hat|44.99
+Stetson Skull Trucker Hat|35
+Hot Girls Wear Boots T-Shirt|38
+Bolo|40
+Goorin Bros Badlands Stallion|45
+Goorin Bros Denim Cuddly|45
+Goorin Bros Shadow Golden Doodle|40
+Goorin Bros Camo Rocker Duck|40
+Goorin Bros Black Out Chick|45
+Goorin Bros Hot Pink Beanie|40
+Lucchese Leather Patch Cap, Black + Charcoal|44
+Lucchese Leather Patch Cap, Loden + Black|44
+Lucchese Leather Patch Cap, Navy + Charcoal|44
+Stetson Men's Snap Shirt, Dark Dirty Denim|99.99
+Seager Los Rios Hoodie Black|80
+Seager Maggie May Hoodie Black|80
+Seager Herd Hoodie Bone|80
+Seager Branded Snapback Cap Cream/Camo|38
+Seager Rodeo Snapback Cap Cream/Brown|38
+Seager Always Been Crazy Trucker Cap Camo|38
+Seager Branded Trucker Snapback Cap Khaki|38
+Seager Good Hearted Woman Snapback Cap Black|38
+Seager Lasso Lash Trucker Cap Black|38
+Seager Longhorn Snapback Cap Black|38
+Seager Outfitters Trucker Snapback Cap Duck Camo|38
+Seager Los Rios Corduroy Snapback Cap Natural/Green|38
+Seager Badge Snapback Cap British Khaki|38
+Seager Keep It Country Trucker Cap Cream/Red|38
+Tall Boot Bag|45
+Knit Boot Socks|35
+Mirrored L Boot Jack, Walnut|75
+Stetson Men's Snap Shirt, Lightweight Chambray|89.99
+Stetson Men's Snap Shirt, Cream Denim|99.99
+Stetson Women's Cowboy in Square Hoodie, Gray|64.99
+Stetson Women's Western Blouse, Light Blue Lyocell Denim|99.99
+Stetson Wool Herringbone Driver Cap|110
+Seager Ruff & Tuff Puff Jacket Black|160
+Seager Ruff & Tuff Puff Jacket Seager Camo|160
+Seager Freewheelin' Denim Jacket Rinsed Indigo|130
+The Heartland Foam Trucker|30
+Country Roads Foam Trucker|32
+Moon Ridge Foam Trucker, Pink + Pink|28
+Moon Ridge Foam Trucker, Green|28
+Camo Moon Ridge Cap|28
+Moon Ridge Foam Trucker, Pink and Brown|28
+Moon Ridge Foam Trucker, Red and Black|28`,
+tee:`Stetson T-Shirt With Black Crest Logo|25
+Stetson American Heritage T-Shirt|35
+Stetson T-Shirt With Red Crest Logo|35
+Stetson Beaver & Eagle Short Sleeve T-Shirt|35
+Stetson American Legend Short Sleeve T-Shirt|35
+Pendleton American Western Wear Graphic T-Shirt|35
+Pendleton Deschutes Vintage Graphic Tee SS|50
+Pendleton Whisky Let'er Buck Graphic Tee|35
+Pendleton Western Tradition Graphic Tee|35
+Pendleton Vintage Bison Graphic Tee|35
+Pendleton American Western Graphic Tee|35
+Pendleton Deschutes Vintage Graphic Tee SS, Whisky/Black|50
+Pendleton Deschutes Stag Graphic Tee SS, Elm/Ivory|50
+Pendleton Freshwater Fishing Graphic LS, Military/Multi|45
+Pendleton Chief Joseph Graphic Tee, Black/Blue|35
+Pendleton Charging Bison Graphic Tee, Army/Multi|35
+Pendleton Whisky Logo Graphic Tee, Asphalt|35
+Pendleton Dusk Logo Graphic Tee, Dark Olive/Multi|35
+Pendleton Western Chief Joseph Graphic Tee, Brown/Multi|35
+Seager Riggins Crew Tee Washed Black|50
+Seager Good Hearted Woman Tee Vintage White|36
+Seager High Country L/S Tee White|45
+Seager Iron Boar Premium Tee Pigment Green|45
+Seager Lasso Lash Tee Pigment Black|45
+Seager Longhorn Premium Tee Pigment Black|45
+Seager Maggie May Tee Faded Denim|36
+Seager Outfitters Tee Black|36
+Seager Los Rios Tee Java|36
+Seager Smokey Tee Roasted Red|36
+Stetson Women's Cowgirl in Desert Scene T-Shirt, Gray|35
+Stetson Women's Cowboy on Horse T-Shirt, White|35
+Pendleton Women's Western Graphic Tee, Red|35
+Pendleton Women's Relaxed Deschutes Graphic Tee, Navy/Gold|54.5
+Pendleton Women's Relaxed Deschutes Graphic Tee, White/Navy|54.5`,
+jw:`Cart And Carriage Twilly|19
+La Cite Cavaliere Twilly|19
+Lime And Lavender Scarf|29
+Pink Bejeweled Bandana|25
+Sand Bejeweled Bandana|25
+Red Bejeweled Bandana|25
+Sahara Beaded Necklace|32
+Sonoma Beaded Necklace|32
+Monterey Beaded Necklace|32
+Bull Necklace, 14K Dipped|41
+Western Charm Beaded Necklace with Boot and Horseshoe|35
+Isla Necklace|34
+Horse Shoe Bracelet, 14K Dip|39
+Turquoise Cross Bracelet, 14K Gold Dip|39
+Beaded Turquoise Bracelet|15
+Tennis Bracelet, 2mm|35
+Queen Of Hearts Earrings|39
+Hoops, 14K Dipped|24
+Little Hoop 14K Dip|18
+Little Hoop White Gold Dip|18
+Dallas Earrings, 14K Dipped|26
+Coin Earrings|29
+Huggie Hoops|35
+Horse Bit Necklace with Pearl, 18K Gold Dipped|48
+Horse Bit Earrings|38
+Big Hoops|42
+Mid Hoops|38
+Halo Earrings|36
+Golden Knot Earrings|34
+Skies Are Blue Women's Velvet Duster Coat, Golden Mustard|89
+Skies Are Blue Women's Cow Print Cotton Twill Jacket, Cream Brown|89
+Skies Are Blue Women's Whipstitch Button-Down Cardigan, Brown|79
+Skies Are Blue Women's Ribbed Turtleneck Sweater, Brown|69
+Skies Are Blue Women's Sleeveless Satin Halter Dress, Chartreuse|74
+Skies Are Blue Women's Long Sleeve Denim Shirt Dress, Dark Denim|85
+Skies Are Blue Women's Denim Washed Quilted Jacket, Denim|89.99
+Jade by Jane Animal Print Mesh Mock Dress, Mocha Brown|78
+Jade by Jane Plaid Wide Leg Soft Dress Pants, Black/Mocha|72
+Jade by Jane Western Print Zebra Wide Leg Pants, Charcoal|59`,
+mrt:`Moon Ridge T-Shirt|20
+Cowboy Bar T-Shirt|38`,
+fe:`Flamingo Estate Jasmine Damask Rose Candle 8oz|68
+Flamingo Estate Douglas Fir Vetiver Candle 8oz|68
+Flamingo Estate Roma Heirloom Tomato Candle 8oz|68
+Flamingo Estate Leather Appointment Candle 8oz|75
+Flamingo Estate Exfoliating Peppermint Soap Brick 12oz|38
+Flamingo Estate Heirloom Tomato Hand Soap 11oz (glass)|50`,
+soi:`SOi Into the Sunset Cowboy Hat Candle|30
+SOi Howdy Cowboy Boot Candle|30`
+};
+/* ===== end sale setup ===== */
+
+const $ = s => document.querySelector(s);
+const money = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+const cents = n => Math.round(n*100)/100;
+const B = Object.fromEntries(BUCKETS.map(b=>[b.id,b]));
+const badge = b => b.kind==="pct" ? `${b.val}% OFF` : `$${b.val} OFF EACH`;
+
+const CATALOG = [];
+for (const [id, txt] of Object.entries(ITEMS)) {
+  for (const line of txt.split("\n")) {
+    const [t,p] = line.split("|"); if(!t) continue;
+    CATALOG.push({t:t.trim(), p:parseFloat(p), b:id, k:t.toLowerCase()});
+  }
+}
+
+let state = {};           // bucketId -> [{price, qty, name}]
+let seq = 0;
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(SALE_KEY)||"null"); if (s && typeof s==="object") state = s; } catch(e){}
+  for (const b of BUCKETS) if (!Array.isArray(state[b.id])) state[b.id] = [];
+}
+function save(){ try { localStorage.setItem(SALE_KEY, JSON.stringify(state, (k,v)=> k==="_el" ? undefined : v)); } catch(e){} }
+
+function rowSaving(b, r){
+  const price = parseFloat(r.price); const q = r.qty||1;
+  if (!(price>0)) return 0;
+  if (b.kind==="amt") return cents(Math.min(b.val, price) * q);
+  return cents(price * q * b.val/100);
+}
+function rowRegular(r){ const p=parseFloat(r.price); return p>0 ? cents(p*(r.qty||1)) : 0; }
+
+function render(){
+  const wrap = $("#cards"); wrap.innerHTML = "";
+  for (const b of BUCKETS){
+    const rows = state[b.id];
+    const card = document.createElement("section");
+    card.className = "card" + (rows.length? "" : " empty");
+    card.innerHTML = `
+      <div class="card-h"><h2>${b.name}<small>${b.sub}</small></h2><span class="badge">${badge(b)}</span></div>
+      <div class="rows"></div>
+      <div class="card-f"><button class="addrow">+ Add item</button><div class="card-tot num"></div></div>`;
+    const rwrap = card.querySelector(".rows");
+    rows.forEach((r,i)=>{
+      const el = document.createElement("div"); el.className="row";
+      el.innerHTML = `${r.name?`<div class="name">${esc(r.name)}</div>`:""}
+        <label class="price"><span>$</span><input inputmode="decimal" type="text" placeholder="Price" value="${r.price??""}" aria-label="Price"></label>
+        <div class="qty"><button aria-label="Fewer">−</button><b class="num">${r.qty||1}</b><button aria-label="More">+</button></div>
+        <div class="save num"></div>
+        <button class="del" aria-label="Remove">×</button>`;
+      const inp = el.querySelector("input");
+      inp.addEventListener("input", ()=>{ r.price = inp.value.replace(/[^0-9.]/g,""); if(inp.value!==r.price) inp.value=r.price; update(); });
+      const [minus, plus] = el.querySelectorAll(".qty button");
+      minus.onclick = ()=>{ r.qty = Math.max(1,(r.qty||1)-1); el.querySelector(".qty b").textContent=r.qty; update(); };
+      plus.onclick  = ()=>{ r.qty = (r.qty||1)+1; el.querySelector(".qty b").textContent=r.qty; update(); };
+      el.querySelector(".del").onclick = ()=>{ rows.splice(i,1); save(); render(); };
+      r._el = el; rwrap.appendChild(el);
+    });
+    card.querySelector(".addrow").onclick = ()=>{
+      rows.push({price:"", qty:1}); save(); render();
+      const ins = document.querySelectorAll(`#c-${b.id} .price input`); ins[ins.length-1]?.focus();
+    };
+    card.id = "c-"+b.id; b._card = card;
+    wrap.appendChild(card);
+  }
+  update();
+}
+
+function update(){
+  let reg=0, off=0;
+  for (const b of BUCKETS){
+    let bReg=0, bOff=0;
+    for (const r of state[b.id]){
+      const s = rowSaving(b,r), g = rowRegular(r);
+      bReg += g; bOff += s;
+      if (r._el) r._el.querySelector(".save").textContent = s ? "−"+money(s) : "";
+    }
+    reg += bReg; off += bOff;
+    const tot = b._card?.querySelector(".card-tot");
+    if (tot) tot.innerHTML = state[b.id].length ? `${money(cents(bReg))} · save <b>${money(cents(bOff))}</b>` : "";
+  }
+  reg=cents(reg); off=cents(off);
+  $("#tReg").textContent = money(reg);
+  $("#tOff").textContent = money(off);
+  $("#tNew").textContent = money(cents(reg-off));
+  save();
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function search(){
+  const q = $("#q").value.trim().toLowerCase();
+  const out = $("#results"); out.innerHTML = "";
+  if (q.length < 2) return;
+  const words = q.split(/\s+/);
+  const hits = CATALOG.filter(it => words.every(w => it.k.includes(w))).slice(0,25);
+  if (!hits.length){ out.innerHTML = `<div class="nomatch">Not on sale, or not in the list. Cowboy hats, boots and gift cards get no discount.</div>`; return; }
+  for (const it of hits){
+    const b = B[it.b];
+    const d = document.createElement("div"); d.className="res"; d.tabIndex=0;
+    d.innerHTML = `<div class="t">${esc(it.t)}<small>${b.name} · ${badge(b)}</small></div><div class="p num">${money(it.p)}</div><span class="add">ADD</span>`;
+    const add = ()=>{
+      state[it.b].push({price:String(it.p), qty:1, name:it.t});
+      $("#q").value=""; out.innerHTML=""; save(); render();
+      B[it.b]._card.scrollIntoView({behavior:"smooth", block:"center"});
+    };
+    d.onclick = add; d.onkeydown = e=>{ if(e.key==="Enter") add(); };
+    out.appendChild(d);
+  }
+}
+$("#q").addEventListener("input", search);
+document.addEventListener("click", e=>{ if(!e.target.closest(".search")) $("#results").innerHTML=""; });
+$("#clear").onclick = ()=>{ for (const b of BUCKETS) state[b.id]=[]; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); };
+
+load(); render();
+</script>
+</body>
+</html>
